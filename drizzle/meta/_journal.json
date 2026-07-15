@@ -15,6 +15,13 @@
       "when": 1784109152987,
       "tag": "0001_polite_blazing_skull",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1784125619397,
+      "tag": "0002_spicy_misty_knight",
+      "breakpoints": true
     }
   ]
 }
