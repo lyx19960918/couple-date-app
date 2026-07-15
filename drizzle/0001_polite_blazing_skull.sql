@@ -1,0 +1,2 @@
+CREATE INDEX `events_couple_created_idx` ON `activity_events` (`couple_code`,`created_at`);--> statement-breakpoint
+CREATE INDEX `plans_couple_created_idx` ON `date_plans` (`couple_code`,`created_at`);
