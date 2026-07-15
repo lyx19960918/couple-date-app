@@ -20,6 +20,9 @@ test("includes account authentication and one-time couple pairing", async () => 
   assert.match(page, /authClient\.signIn\.email/);
   assert.match(page, /kind:\s*"create_couple"/);
   assert.match(page, /kind:\s*"join_couple"/);
+  assert.match(page, /kind:\s*"cancel_couple"/);
+  assert.match(page, /改用对方的邀请码/);
+  assert.match(route, /shared\.members\.length !== 1/);
   assert.match(route, /inviteActive:\s*false/);
   assert.match(route, /getRequestSession/);
   assert.match(auth, /emailAndPassword:\s*\{/);
@@ -38,6 +41,8 @@ test("supports all-day 15-minute planning and durable history responses", async 
 
   assert.match(page, /type="time"\s+step=\{900\}/);
   assert.match(page, /type="date"/);
+  assert.match(page, /placeholder="餐厅、商圈、球场或详细地址"/);
+  assert.doesNotMatch(page, /const LOCATIONS/);
   assert.match(page, /STATUS_LABELS/);
   assert.match(page, /kind:\s*"respond"/);
   assert.match(route, /scheduledAt/);

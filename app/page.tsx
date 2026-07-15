@@ -49,11 +49,6 @@ const ACTIVITY_OPTIONS = [
   { name: "唱歌", icon: "🎤" }, { name: "夜骑", icon: "🚲" },
   { name: "做陶艺", icon: "🏺" }, { name: "喝一杯", icon: "🍸" },
 ];
-const LOCATIONS = [
-  { name: "静安寺", detail: "地铁 2 / 7 / 14 号线", icon: "📍" },
-  { name: "徐汇滨江", detail: "散步和看日落都很合适", icon: "🌆" },
-  { name: "新天地", detail: "餐厅、电影和逛街一站式", icon: "✨" },
-];
 const STATUS_LABELS: Record<DatePlan["status"], string> = {
   proposed: "等待回应", accepted: "已经约好", declined: "这次不行", canceled: "已取消", completed: "已完成",
 };
@@ -178,6 +173,12 @@ function PairScreen({ userName, shared, onRefresh }: { userName: string; shared:
     catch (error) { setMessage(error instanceof Error ? error.message : "配对失败"); }
     finally { setBusy(false); }
   };
+  const cancelSpace = async () => {
+    setBusy(true); setMessage("");
+    try { await postCouple({ kind: "cancel_couple" }); await onRefresh(); }
+    catch (error) { setMessage(error instanceof Error ? error.message : "暂时无法返回"); }
+    finally { setBusy(false); }
+  };
 
   return (
     <Shell>
@@ -190,6 +191,7 @@ function PairScreen({ userName, shared, onRefresh }: { userName: string; shared:
               <div className="section-heading"><p>PAIRING</p><h1>把邀请码发给另一半</h1><span>对方注册登录后输入这组代码，就会进入同一个情侣空间。</span></div>
               <div className="invite-code"><strong>{shared.couple?.inviteCode}</strong><button onClick={() => shared.couple?.inviteCode && void navigator.clipboard.writeText(shared.couple.inviteCode)}>复制</button></div>
               <div className="waiting-note"><i /><span><strong>正在等待加入</strong><small>页面会自动刷新</small></span></div>
+              <button className="pair-back-button" onClick={cancelSpace} disabled={busy}><span>‹</span><span><strong>改用对方的邀请码</strong><small>返回后可输入另一半已经生成的代码</small></span></button>
             </>
           ) : (
             <>
@@ -212,8 +214,7 @@ function CoupleApp({ userId, userName, shared, onRefresh }: { userId: string; us
   const presets = useMemo(datePresets, []);
   const [planDate, setPlanDate] = useState(presets[2].value);
   const [timeSlot, setTimeSlot] = useState("19:30");
-  const [location, setLocation] = useState("徐汇滨江");
-  const [customLocation, setCustomLocation] = useState("");
+  const [location, setLocation] = useState("");
   const [food, setFood] = useState(FOOD_OPTIONS[2]);
   const [activityTiming, setActivityTiming] = useState<"饭前" | "饭后">("饭后");
   const [activity, setActivity] = useState(ACTIVITY_OPTIONS[0]);
@@ -224,7 +225,7 @@ function CoupleApp({ userId, userName, shared, onRefresh }: { userId: string; us
   const latestEventId = useRef(shared.events[0]?.id ?? 0);
   const partner = shared.members.find((member) => member.id !== userId);
   const latestPlan = shared.plans[0] ?? null;
-  const selectedLocation = location === "自定义地点" ? customLocation || "待商量地点" : location;
+  const selectedLocation = location.trim();
 
   useEffect(() => { if (!toast) return; const timer = window.setTimeout(() => setToast(""), 3000); return () => window.clearTimeout(timer); }, [toast]);
   useEffect(() => { setNotificationPermission(typeof Notification === "undefined" ? "unsupported" : Notification.permission); }, []);
@@ -279,7 +280,7 @@ function CoupleApp({ userId, userName, shared, onRefresh }: { userId: string; us
             <div className="time-row four-times">{["09:00", "12:00", "18:30", "21:00"].map((time) => <button key={time} className={timeSlot === time ? "time-pill selected" : "time-pill"} onClick={() => { setTimeSlot(time); void recordAction("调整了见面时间", time, "⏰"); }}>{time}</button>)}</div>
           </section>}
 
-          {step === 1 && <section className="step-panel"><div className="section-heading"><p>PLACE</p><h1>在哪里碰面？</h1><span>选一个区域，或者填写具体地点。</span></div><div className="location-list">{LOCATIONS.map((item) => <button key={item.name} className={location === item.name ? "location-option selected" : "location-option"} onClick={() => { setLocation(item.name); void recordAction("选择了约会地点", item.name, item.icon); }}><span className="option-icon">{item.icon}</span><span><strong>{item.name}</strong><small>{item.detail}</small></span><i /></button>)}<button className={location === "自定义地点" ? "location-option selected" : "location-option"} onClick={() => setLocation("自定义地点")}><span className="option-icon">⌖</span><span><strong>自定义地点</strong><small>输入餐厅、球场或商圈</small></span><i /></button></div>{location === "自定义地点" && <label className="field-label">地点<input value={customLocation} onChange={(e) => setCustomLocation(e.target.value)} placeholder="例如：安福路 300 号" /></label>}</section>}
+          {step === 1 && <section className="step-panel"><div className="section-heading"><p>PLACE</p><h1>想在哪里见面？</h1><span>由你写下这次约会的具体地点，对方确认前也能完整看到。</span></div><label className="location-entry"><span className="location-entry-icon">⌖</span><span><small>约会地点</small><input autoFocus maxLength={120} value={location} onChange={(e) => setLocation(e.target.value)} onBlur={() => { if (selectedLocation) void recordAction("填写了约会地点", selectedLocation, "📍"); }} placeholder="餐厅、商圈、球场或详细地址" /></span></label><div className="location-hint"><span>写得具体一点</span><strong>例如：武康路 376 号 · 二楼窗边</strong></div></section>}
 
           {step === 2 && <section className="step-panel"><div className="section-heading"><p>FOOD</p><h1>这顿想吃什么？</h1><span>选一个今天最想吃的口味。</span></div><div className="choice-grid">{FOOD_OPTIONS.map((item) => <button key={item.name} className={food.name === item.name ? "choice-tile selected" : "choice-tile"} onClick={() => { setFood(item); void recordAction("想吃", item.name, item.icon); }}><span>{item.icon}</span><strong>{item.name}</strong><i>✓</i></button>)}</div></section>}
 
@@ -287,7 +288,7 @@ function CoupleApp({ userId, userName, shared, onRefresh }: { userId: string; us
 
           {step === 4 && <section className="step-panel summary-step"><div className="section-heading compact"><p>OUR DATE</p><h1>这次约会，就这么定</h1><span>确认后会写入记录，并提醒{partner?.name}回应。</span></div><div className="date-card"><div className="date-card-top"><span><small>由 {userName} 发起</small><strong>{formatDate(planDate)}</strong></span><span className="heart-stamp">♡</span></div><div className="summary-row"><span className="summary-icon">⏰</span><span><small>见面时间</small><strong>{timeSlot}</strong></span></div><div className="summary-row"><span className="summary-icon">📍</span><span><small>约会地点</small><strong>{selectedLocation}</strong></span></div><div className="summary-row"><span className="summary-icon">{food.icon}</span><span><small>想吃</small><strong>{food.name}</strong></span></div><div className="summary-row"><span className="summary-icon">{activity.icon}</span><span><small>{activityTiming}活动</small><strong>{activity.name}</strong></span></div><label className="note-field"><span>留一句话给对方</span><textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="比如：这次换我来订餐厅 :)" maxLength={80} /></label></div></section>}
 
-          <div className="step-actions">{step > 0 ? <button className="back-button" onClick={() => setStep((current) => current - 1)} aria-label="上一步">‹</button> : <span />}{step < 4 ? <button className="primary-button" onClick={() => setStep((current) => current + 1)}>继续 <span>→</span></button> : <button className="primary-button" onClick={savePlan} disabled={saving}>{saving ? "正在保存..." : "确认并提醒对方"}<span>♡</span></button>}</div>
+          <div className="step-actions">{step > 0 ? <button className="back-button" onClick={() => setStep((current) => current - 1)} aria-label="上一步">‹</button> : <span />}{step < 4 ? <button className="primary-button" disabled={step === 1 && !selectedLocation} onClick={() => setStep((current) => current + 1)}>继续 <span>→</span></button> : <button className="primary-button" onClick={savePlan} disabled={saving}>{saving ? "正在保存..." : "确认并提醒对方"}<span>♡</span></button>}</div>
         </div>}
 
         {tab === "records" && <div className="page-content records-page"><div className="feed-heading"><div><p>DATE HISTORY</p><h1>我们的约会</h1><span>每一次提议和回应都会保存在这里。</span></div></div><div className="record-summary"><span><strong>{shared.plans.length}</strong><small>全部记录</small></span><span><strong>{shared.plans.filter((plan) => plan.status === "accepted").length}</strong><small>已经约好</small></span><span><strong>{shared.plans.filter((plan) => plan.status === "proposed").length}</strong><small>等待回应</small></span></div>{shared.plans.length ? <div className="records-list">{shared.plans.map((plan) => <article className="record-card" key={plan.id}><div className="record-card-head"><span className="record-date"><small>{plan.actorName} 发起</small><strong>{formatDate(plan.dateLabel)} · {plan.timeSlot}</strong></span><span className={`status-badge ${plan.status}`}>{STATUS_LABELS[plan.status]}</span></div><div className="record-details"><span>📍 {plan.location}</span><span>{plan.foodIcon} {plan.food}</span><span>{plan.activityIcon} {plan.activityTiming}{plan.activity}</span></div>{plan.note && <p className="record-note">“{plan.note}”</p>}{plan.status === "proposed" && plan.creatorUserId !== userId && <div className="response-actions"><button onClick={() => void respond(plan.id, "declined")}>这次不行</button><button className="accept" onClick={() => void respond(plan.id, "accepted")}>接受约会</button></div>}{plan.status === "proposed" && plan.creatorUserId === userId && <div className="waiting-response">等待 {partner?.name} 回应</div>}</article>)}</div> : <div className="empty-state"><span>♡</span><strong>还没有约会记录</strong><p>完成第一份约会计划后，它会出现在这里。</p></div>}</div>}

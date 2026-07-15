@@ -135,6 +135,19 @@ export async function POST(request: Request) {
       return Response.json({ coupleId: id, inviteCode: code }, { status: 201 });
     }
 
+    if (kind === "cancel_couple") {
+      const shared = await getSpace(session.user.id);
+      if (!shared) return Response.json({ ok: true });
+      if (shared.membership.role !== "creator" || shared.members.length !== 1) {
+        return Response.json({ error: "已经完成配对，不能返回邀请码页面" }, { status: 409 });
+      }
+
+      await db.delete(activityEvents).where(eq(activityEvents.coupleId, shared.space.id));
+      await db.delete(coupleMembers).where(eq(coupleMembers.coupleId, shared.space.id));
+      await db.delete(couples).where(eq(couples.id, shared.space.id));
+      return Response.json({ ok: true });
+    }
+
     if (kind === "join_couple") {
       if (await getSpace(session.user.id)) {
         return Response.json({ error: "你已经加入了情侣空间" }, { status: 409 });
