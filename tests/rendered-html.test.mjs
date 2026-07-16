@@ -81,3 +81,24 @@ test("supports daily couple interactions and shared wishes", async () => {
   assert.match(migration, /CREATE TABLE `couple_milestones`/);
   assert.match(interactions, /DAILY_QUESTIONS/);
 });
+
+test("is installable as a progressive web app", async () => {
+  const [page, layout, manifest, serviceWorker, offline] = await Promise.all([
+    source("app/page.tsx"),
+    source("app/layout.tsx"),
+    source("app/manifest.ts"),
+    source("public/sw.js"),
+    source("public/offline.html"),
+  ]);
+
+  assert.match(page, /beforeinstallprompt/);
+  assert.match(page, /navigator\.serviceWorker\.register/);
+  assert.match(page, /添加到主屏幕/);
+  assert.match(layout, /appleWebApp/);
+  assert.match(layout, /manifest:\s*"\/manifest\.webmanifest"/);
+  assert.match(manifest, /display:\s*"standalone"/);
+  assert.match(manifest, /icon-maskable-512\.png/);
+  assert.match(serviceWorker, /couple-date-pwa-v1/);
+  assert.match(serviceWorker, /\/offline\.html/);
+  assert.match(offline, /重新连接/);
+});

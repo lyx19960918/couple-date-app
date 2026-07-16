@@ -153,9 +153,28 @@ button { color: inherit; }
 .account-chip { display: flex; align-items: center; gap: 7px; }
 .account-chip > span { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 50%; background: var(--coral-soft); color: var(--coral-dark); font-weight: 800; font-size: 11px; }
 .account-chip button, .text-button { border: 0; background: transparent; padding: 6px 2px; color: var(--muted); font-size: 10px; cursor: pointer; }
+.header-actions { display: flex; align-items: center; gap: 8px; }
+.install-app-button { width: 34px; height: 34px; flex: 0 0 34px; display: grid; place-items: center; border: 1px solid #dce2eb; border-radius: 7px; background: #fff; color: var(--blue); cursor: pointer; box-shadow: 0 5px 14px rgba(53,64,87,.06); }
+.install-app-button span { font-size: 19px; line-height: 1; transform: translateY(-1px); }
+.install-app-button:hover { border-color: var(--blue); background: var(--blue-soft); }
+.install-dialog-backdrop { position: fixed; inset: 0; z-index: 30; display: grid; place-items: end center; padding: 18px; background: rgba(25,29,38,.42); backdrop-filter: blur(5px); animation: dialog-fade .2s ease-out; }
+.install-dialog { width: min(100%, 390px); position: relative; padding: 25px 20px 18px; border-radius: 8px; background: #fcfdff; box-shadow: 0 24px 70px rgba(25,29,38,.28); text-align: center; animation: dialog-rise .28s cubic-bezier(.2,.8,.2,1); }
+.install-dialog-close { position: absolute; top: 10px; right: 10px; width: 31px; height: 31px; border: 0; background: transparent; color: var(--muted); font-size: 22px; cursor: pointer; }
+.install-dialog-mark { width: 51px; height: 51px; margin: 0 auto 16px; display: grid; place-items: center; border-radius: 8px; background: var(--ink); color: #fff; font-size: 32px; }
+.install-dialog > small { color: var(--blue); font-size: 8px; font-weight: 800; letter-spacing: 1.4px; }
+.install-dialog h2 { margin: 8px 0 7px; font-size: 20px; letter-spacing: 0; }
+.install-dialog p { margin: 0 auto 16px; max-width: 280px; color: var(--muted); font-size: 11px; line-height: 1.65; }
+.install-steps { min-height: 54px; display: grid; grid-template-columns: 1fr 24px 1.35fr; align-items: center; gap: 5px; padding: 8px; border-radius: 7px; background: var(--blue-soft); }
+.install-steps span { display: flex; align-items: center; gap: 6px; color: #425579; font-size: 10px; font-weight: 700; }
+.install-steps b { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: var(--blue); font-size: 9px; }
+.install-steps i { color: var(--blue); font-style: normal; }
+.install-dialog-done { width: 100%; height: 43px; margin-top: 13px; border: 0; border-radius: 7px; background: var(--ink); color: #fff; font-size: 11px; font-weight: 700; cursor: pointer; }
+@keyframes dialog-fade { from { opacity: 0; } }
+@keyframes dialog-rise { from { opacity: 0; transform: translateY(16px); } }
 
 .auth-surface { padding: 28px 24px; overflow-y: auto; }
 .auth-brand { display: flex; align-items: center; gap: 10px; }
+.auth-brand .install-app-button { margin-left: auto; }
 .auth-brand > div { display: flex; flex-direction: column; gap: 3px; }
 .auth-brand strong { font-size: 15px; }
 .auth-brand small { color: var(--muted); font-size: 10px; }

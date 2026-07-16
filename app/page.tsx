@@ -39,6 +39,10 @@ type DailyQuestion = { id: number; text: string };
 type WishlistItem = { id: number; createdBy: string | null; category: string; title: string; status: string; createdAt: string };
 type WishlistVote = { id: number; itemId: number; userId: string };
 type Milestone = { coupleId: string; anniversaryDate: string; updatedBy: string | null; updatedAt: string };
+type BeforeInstallPromptEvent = Event & {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+};
 type SharedData = {
   couple: Couple | null;
   members: Member[];
@@ -144,6 +148,57 @@ function Shell({ children }: { children: React.ReactNode }) {
   return <main className="app-shell"><div className="ambient ambient-one" /><div className="ambient ambient-two" />{children}</main>;
 }
 
+function isStandaloneMode() {
+  return window.matchMedia("(display-mode: standalone)").matches || Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
+}
+
+function InstallAppButton() {
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [showGuide, setShowGuide] = useState(false);
+  const [installed, setInstalled] = useState(false);
+  const isIos = typeof navigator !== "undefined" && /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+  useEffect(() => {
+    setInstalled(isStandaloneMode());
+    const capturePrompt = (event: Event) => {
+      event.preventDefault();
+      setInstallPrompt(event as BeforeInstallPromptEvent);
+    };
+    const markInstalled = () => { setInstalled(true); setInstallPrompt(null); setShowGuide(false); };
+    window.addEventListener("beforeinstallprompt", capturePrompt);
+    window.addEventListener("appinstalled", markInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", capturePrompt);
+      window.removeEventListener("appinstalled", markInstalled);
+    };
+  }, []);
+
+  if (installed) return null;
+
+  const startInstall = async () => {
+    if (!installPrompt) { setShowGuide(true); return; }
+    await installPrompt.prompt();
+    const choice = await installPrompt.userChoice;
+    if (choice.outcome === "accepted") setInstalled(true);
+    setInstallPrompt(null);
+  };
+
+  return <>
+    <button className="install-app-button" onClick={() => void startInstall()} title="安装到手机" aria-label="安装到手机"><span aria-hidden>⇩</span></button>
+    {showGuide && <div className="install-dialog-backdrop" role="presentation" onClick={() => setShowGuide(false)}>
+      <section className="install-dialog" role="dialog" aria-modal="true" aria-labelledby="install-title" onClick={(event) => event.stopPropagation()}>
+        <button className="install-dialog-close" onClick={() => setShowGuide(false)} aria-label="关闭">×</button>
+        <span className="install-dialog-mark">♡</span>
+        <small>ADD TO HOME SCREEN</small>
+        <h2 id="install-title">把约会放到桌面</h2>
+        {isIos ? <p>在 Safari 底部点“分享”，再选择“添加到主屏幕”。</p> : <p>打开浏览器菜单，选择“安装应用”或“添加到主屏幕”。</p>}
+        <div className="install-steps"><span><b>1</b>{isIos ? "分享" : "浏览器菜单"}</span><i>→</i><span><b>2</b>添加到主屏幕</span></div>
+        <button className="install-dialog-done" onClick={() => setShowGuide(false)}>知道了</button>
+      </section>
+    </div>}
+  </>;
+}
+
 function LoadingScreen() {
   return <Shell><section className="phone-surface centered-surface"><span className="brand-mark">♡</span><strong>正在打开你们的空间</strong><div className="loading-dots"><i /><i /><i /></div></section></Shell>;
 }
@@ -175,7 +230,7 @@ function AuthScreen() {
   return (
     <Shell>
       <section className="phone-surface auth-surface">
-        <div className="auth-brand"><span className="brand-mark">♡</span><div><strong>我们约会吧</strong><small>只属于两个人的约会空间</small></div></div>
+        <div className="auth-brand"><span className="brand-mark">♡</span><div><strong>我们约会吧</strong><small>只属于两个人的约会空间</small></div><InstallAppButton /></div>
         <div className="auth-copy"><p>WELCOME</p><h1>{mode === "login" ? "欢迎回来" : "先认识一下你"}</h1><span>{mode === "login" ? "登录后继续安排下一次见面。" : "创建账号后，就可以邀请另一半加入。"}</span></div>
         <div className="auth-toggle" aria-label="登录或注册">
           <button className={mode === "login" ? "active" : ""} onClick={() => setMode("login")}>登录</button>
@@ -223,7 +278,7 @@ function PairScreen({ userName, shared, onRefresh }: { userName: string; shared:
   return (
     <Shell>
       <section className="phone-surface pair-surface">
-        <header className="app-header"><div className="brand"><span className="brand-mark">♡</span><span><strong>我们约会吧</strong><small>{userName}，你好</small></span></div><button className="text-button" onClick={() => void authClient.signOut().then(() => window.location.reload())}>退出</button></header>
+        <header className="app-header"><div className="brand"><span className="brand-mark">♡</span><span><strong>我们约会吧</strong><small>{userName}，你好</small></span></div><div className="header-actions"><InstallAppButton /><button className="text-button" onClick={() => void authClient.signOut().then(() => window.location.reload())}>退出</button></div></header>
         <div className="pair-onboarding">
           <div className="pair-illustration"><span>{userName.slice(0, 1)}</span><i>♡</i><span className={waiting ? "waiting" : ""}>?</span></div>
           {waiting ? (
@@ -404,7 +459,7 @@ function CoupleApp({ userId, userName, shared, onRefresh }: { userId: string; us
       <section className="phone-surface">
         <header className="app-header">
           <button className="brand" onClick={() => { setTab("plan"); setStep(0); }} aria-label="回到约会首页"><span className="brand-mark">♡</span><span><strong>我们约会吧</strong><small>{userName} & {partner?.name}</small></span></button>
-          <div className="account-chip"><span>{userName.slice(0, 1)}</span><button title="退出登录" onClick={() => void authClient.signOut().then(() => window.location.reload())}>退出</button></div>
+          <div className="header-actions"><InstallAppButton /><div className="account-chip"><span>{userName.slice(0, 1)}</span><button title="退出登录" onClick={() => void authClient.signOut().then(() => window.location.reload())}>退出</button></div></div>
         </header>
 
         {tab === "plan" && <div className="page-content plan-page">
@@ -448,6 +503,11 @@ export default function Home() {
   const { data: session, isPending } = authClient.useSession();
   const [shared, setShared] = useState<SharedData>(EMPTY_SHARED);
   const [loadingShared, setLoadingShared] = useState(true);
+
+  useEffect(() => {
+    if (!("serviceWorker" in navigator)) return;
+    void navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => undefined);
+  }, []);
 
   const loadShared = useCallback(async () => {
     if (!session?.user) return;
