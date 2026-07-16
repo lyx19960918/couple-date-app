@@ -55,3 +55,29 @@ test("supports all-day 15-minute planning and durable history responses", async 
   assert.match(migration, /CREATE TABLE `couples`/);
   assert.match(migration, /ADD `scheduled_at`/);
 });
+
+test("supports daily couple interactions and shared wishes", async () => {
+  const [page, route, schema, migration, interactions] = await Promise.all([
+    source("app/page.tsx"),
+    source("app/api/couple/route.ts"),
+    source("db/schema.ts"),
+    source("drizzle/0003_brief_hellcat.sql"),
+    source("lib/interactions.ts"),
+  ]);
+
+  assert.match(page, /今天也靠近一点/);
+  assert.match(page, /kind:\s*"mood"/);
+  assert.match(page, /kind:\s*"daily_answer"/);
+  assert.match(page, /kind:\s*"wishlist_add"/);
+  assert.match(page, /kind:\s*"wishlist_vote"/);
+  assert.match(page, /kind:\s*"milestone"/);
+  assert.match(page, /className="bottom-nav four-tabs"/);
+  assert.match(route, /answers\.length >= shared\.members\.length/);
+  assert.match(schema, /"mood_checkins"/);
+  assert.match(schema, /"daily_answers"/);
+  assert.match(schema, /"wishlist_items"/);
+  assert.match(schema, /"wishlist_votes"/);
+  assert.match(schema, /"couple_milestones"/);
+  assert.match(migration, /CREATE TABLE `couple_milestones`/);
+  assert.match(interactions, /DAILY_QUESTIONS/);
+});

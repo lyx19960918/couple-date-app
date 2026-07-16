@@ -139,3 +139,72 @@ export const activityEvents = sqliteTable(
     index("events_space_created_idx").on(table.coupleId, table.createdAt),
   ]
 );
+
+export const moodCheckins = sqliteTable(
+  "mood_checkins",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    coupleId: text("couple_id").notNull().references(() => couples.id, { onDelete: "cascade" }),
+    userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+    checkinDate: text("checkin_date").notNull(),
+    mood: text("mood").notNull(),
+    note: text("note").notNull().default(""),
+    createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+    updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [
+    uniqueIndex("mood_space_user_date_idx").on(table.coupleId, table.userId, table.checkinDate),
+    index("mood_space_date_idx").on(table.coupleId, table.checkinDate),
+  ]
+);
+
+export const dailyAnswers = sqliteTable(
+  "daily_answers",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    coupleId: text("couple_id").notNull().references(() => couples.id, { onDelete: "cascade" }),
+    userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+    answerDate: text("answer_date").notNull(),
+    questionId: integer("question_id").notNull(),
+    answer: text("answer").notNull(),
+    createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+    updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [
+    uniqueIndex("answers_space_user_date_idx").on(table.coupleId, table.userId, table.answerDate),
+    index("answers_space_date_idx").on(table.coupleId, table.answerDate),
+  ]
+);
+
+export const wishlistItems = sqliteTable(
+  "wishlist_items",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    coupleId: text("couple_id").notNull().references(() => couples.id, { onDelete: "cascade" }),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    category: text("category").notNull(),
+    title: text("title").notNull(),
+    note: text("note").notNull().default(""),
+    status: text("status").notNull().default("active"),
+    createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [index("wishlist_space_created_idx").on(table.coupleId, table.createdAt)]
+);
+
+export const wishlistVotes = sqliteTable(
+  "wishlist_votes",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    itemId: integer("item_id").notNull().references(() => wishlistItems.id, { onDelete: "cascade" }),
+    userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+    createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [uniqueIndex("wishlist_votes_item_user_idx").on(table.itemId, table.userId)]
+);
+
+export const coupleMilestones = sqliteTable("couple_milestones", {
+  coupleId: text("couple_id").primaryKey().references(() => couples.id, { onDelete: "cascade" }),
+  anniversaryDate: text("anniversary_date").notNull(),
+  updatedBy: text("updated_by").references(() => user.id, { onDelete: "set null" }),
+  updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});

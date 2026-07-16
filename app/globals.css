@@ -590,6 +590,94 @@ button { color: inherit; }
 @keyframes nav-pop { 50% { transform: translateY(-2px) scale(1.12); } }
 .toast { background: #252b39; box-shadow: 0 14px 38px rgba(37,43,57,.3); }
 
+.bottom-nav.four-tabs { grid-template-columns: repeat(4, 1fr); }
+.interaction-page { padding-top: 22px; }
+.interaction-heading { margin-bottom: 15px; }
+.interaction-spark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 8px; background: var(--ink); color: #fff; font-size: 19px; box-shadow: 0 9px 24px rgba(32,35,45,.18); animation: heart-beat 4.5s ease-in-out infinite; }
+.interaction-card { margin-bottom: 12px; padding: 14px; border: 1px solid #dce2eb; border-radius: 8px; background: rgba(255,255,255,.94); box-shadow: 0 8px 24px rgba(53,64,87,.06); animation: step-enter .35s ease-out both; }
+.interaction-card:nth-of-type(2) { animation-delay: .04s; }
+.interaction-card:nth-of-type(3) { animation-delay: .08s; }
+.interaction-card:nth-of-type(4) { animation-delay: .12s; }
+.interaction-card-title { display: flex; align-items: center; gap: 10px; margin-bottom: 13px; }
+.interaction-card-title > span:last-child { display: flex; flex-direction: column; gap: 3px; }
+.interaction-card-title strong { font-size: 12px; }
+.interaction-card-title small { color: var(--muted); font-size: 9px; }
+.feature-icon { width: 35px; height: 35px; flex: 0 0 35px; display: grid; place-items: center; border-radius: 7px; font-size: 12px; font-weight: 800; }
+.feature-icon.blue { background: var(--blue-soft); color: var(--blue); }
+.feature-icon.coral { background: var(--coral-soft); color: var(--coral-dark); }
+.feature-icon.mint { background: var(--mint-soft); color: var(--sage); }
+
+.milestone-card { min-height: 91px; display: flex; align-items: center; justify-content: space-between; gap: 12px; overflow: hidden; background: linear-gradient(110deg, #252b39, #425579); color: #fff; border: 0; position: relative; }
+.milestone-card::after { content: "♡"; position: absolute; right: 50px; bottom: -32px; color: rgba(255,255,255,.07); font-size: 105px; line-height: 1; pointer-events: none; }
+.milestone-card .interaction-card-title { margin: 0; }
+.milestone-card .interaction-card-title small { color: #cbd4e4; }
+.milestone-copy { position: relative; z-index: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.milestone-copy small { color: #aebbd1; font-size: 8px; font-weight: 800; letter-spacing: 1.4px; }
+.milestone-copy strong { font-size: 17px; }
+.milestone-copy span { color: #dce4f1; font-size: 9px; }
+.mini-command { position: relative; z-index: 1; border: 1px solid rgba(255,255,255,.28); border-radius: 5px; padding: 6px 8px; background: rgba(255,255,255,.08); color: #fff; font-size: 9px; cursor: pointer; }
+.milestone-form { position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; }
+.milestone-form input { width: 126px; height: 38px; border: 0; border-radius: 5px; padding: 0 7px; background: #fff; color: var(--ink); font-size: 10px; }
+.milestone-form button { height: 38px; border: 0; border-radius: 5px; padding: 0 11px; background: var(--coral); color: #fff; font-size: 10px; cursor: pointer; }
+.milestone-form button:disabled { opacity: .45; }
+
+.mood-options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.mood-options button { min-width: 0; height: 58px; border: 1px solid #e0e5ed; border-radius: 7px; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; transition: transform .18s ease, border-color .18s ease, background .18s ease; }
+.mood-options button span { font-size: 20px; line-height: 1; }
+.mood-options button small { color: var(--muted); font-size: 8px; white-space: nowrap; }
+.mood-options button.selected { border-color: var(--coral); background: var(--coral-soft); transform: translateY(-2px); }
+.mood-options button.selected small { color: var(--coral-dark); font-weight: 700; }
+.compact-submit { display: grid; grid-template-columns: 1fr 55px; gap: 6px; margin-top: 8px; }
+.compact-submit input { min-width: 0; height: 40px; border: 1px solid #dce2eb; border-radius: 6px; padding: 0 10px; outline: none; font-size: 10px; }
+.compact-submit input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(91,117,162,.1); }
+.compact-submit button { border: 0; border-radius: 6px; background: var(--ink); color: #fff; font-size: 10px; cursor: pointer; }
+.compact-submit button:disabled { opacity: .55; }
+.partner-mood { min-height: 48px; margin-top: 10px; padding: 8px 10px; display: flex; align-items: center; gap: 9px; border-radius: 6px; background: var(--mint-soft); }
+.partner-mood > span { width: 30px; text-align: center; font-size: 21px; }
+.partner-mood div { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.partner-mood small { color: var(--sage); font-size: 8px; }
+.partner-mood strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; }
+
+.question-card { position: relative; overflow: hidden; }
+.question-number { position: absolute; right: 11px; top: 9px; color: #dce3ef; font-size: 23px; font-weight: 800; }
+.question-eyebrow { color: var(--blue); font-size: 8px; font-weight: 800; letter-spacing: 1.2px; }
+.question-card h2 { max-width: 88%; margin: 8px 0 12px; font-size: 17px; line-height: 1.42; letter-spacing: 0; }
+.question-card textarea { width: 100%; min-height: 68px; resize: none; border: 1px solid #dce2eb; border-radius: 6px; padding: 10px; outline: none; background: #fafcff; color: var(--ink); font-size: 10px; line-height: 1.55; }
+.question-card textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(91,117,162,.1); }
+.question-actions { margin-top: 7px; display: flex; align-items: center; justify-content: space-between; }
+.question-actions span { color: var(--muted); font-size: 8px; }
+.question-actions button { height: 32px; border: 0; border-radius: 5px; padding: 0 12px; background: var(--blue); color: #fff; font-size: 9px; cursor: pointer; }
+.question-actions button:disabled { opacity: .45; }
+.sealed-answer { margin-top: 10px; padding: 9px; border-radius: 6px; background: var(--blue-soft); color: var(--blue); font-size: 9px; text-align: center; }
+.sealed-answer span { margin-right: 5px; }
+.answer-reveal { margin-top: 11px; border-top: 1px dashed var(--line); }
+.answer-reveal article { min-height: 51px; display: grid; grid-template-columns: 29px 1fr; align-items: start; gap: 8px; padding: 9px 0; }
+.answer-reveal article + article { border-top: 1px solid #edf0f5; }
+.answer-reveal .avatar { width: 29px; height: 29px; font-size: 9px; }
+.answer-reveal article div { min-width: 0; }
+.answer-reveal small { color: var(--muted); font-size: 8px; }
+.answer-reveal p { margin: 3px 0 0; font-size: 10px; line-height: 1.5; }
+
+.wishlist-form { display: grid; grid-template-columns: 67px 1fr 36px; gap: 5px; }
+.wishlist-form select, .wishlist-form input { min-width: 0; height: 38px; border: 1px solid #dce2eb; border-radius: 5px; background: #fff; outline: none; font-size: 9px; }
+.wishlist-form select { padding: 0 5px; }
+.wishlist-form input { padding: 0 9px; }
+.wishlist-form input:focus, .wishlist-form select:focus { border-color: var(--blue); }
+.wishlist-form button { border: 0; border-radius: 5px; background: var(--coral); color: #fff; font-size: 19px; cursor: pointer; }
+.wishlist-form button:disabled { opacity: .42; }
+.wishlist-list { margin-top: 8px; }
+.wishlist-list article { min-height: 51px; display: grid; grid-template-columns: 42px 1fr 45px; align-items: center; gap: 8px; padding: 7px 0; }
+.wishlist-list article + article { border-top: 1px solid #edf0f5; }
+.wish-category { padding: 5px 4px; border-radius: 4px; background: var(--blue-soft); color: var(--blue); font-size: 8px; font-weight: 700; text-align: center; }
+.wishlist-list article > div { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.wishlist-list article strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; }
+.wishlist-list article small { color: var(--muted); font-size: 8px; }
+.wishlist-list article > button { height: 31px; border: 1px solid #dfe4ec; border-radius: 5px; background: #fff; color: var(--muted); font-size: 13px; cursor: pointer; }
+.wishlist-list article > button b { font-size: 8px; }
+.wishlist-list article > button.voted { border-color: var(--coral); background: var(--coral-soft); color: var(--coral-dark); }
+.wishlist-empty { margin-top: 9px; padding: 18px 10px; border: 1px dashed #dce2eb; border-radius: 6px; color: var(--muted); font-size: 9px; text-align: center; }
+.interaction-signoff { margin: 20px 0 4px; color: var(--muted); font-size: 9px; text-align: center; }
+
 @media (max-width: 600px) {
   .app-shell { display: block; padding: 0; overflow: visible; background: var(--paper); }
   .ambient { display: none; }

@@ -1,13 +1,19 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   activityEvents,
   coupleMembers,
+  coupleMilestones,
   couples,
+  dailyAnswers,
   datePlans,
+  moodCheckins,
   user,
+  wishlistItems,
+  wishlistVotes,
 } from "@/db/schema";
 import { getRequestSession } from "@/lib/auth";
+import { questionForDate, shanghaiDateValue } from "@/lib/interactions";
 
 const MAX_TEXT_LENGTH = 120;
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -59,12 +65,14 @@ export async function GET(request: Request) {
     if (!session) return unauthorized();
 
     const shared = await getSpace(session.user.id);
+    const today = shanghaiDateValue();
+    const dailyQuestion = questionForDate(today);
     if (!shared) {
-      return Response.json({ couple: null, members: [], events: [], plans: [] });
+      return Response.json({ couple: null, members: [], events: [], plans: [], moods: [], dailyAnswers: [], dailyAnswerCount: 0, dailyQuestion, wishlist: [], wishlistVotes: [], milestone: null });
     }
 
     const db = getDb();
-    const [events, plans] = await Promise.all([
+    const [events, plans, moods, answers, wishlist, milestones] = await Promise.all([
       db
         .select()
         .from(activityEvents)
@@ -77,7 +85,29 @@ export async function GET(request: Request) {
         .where(eq(datePlans.coupleId, shared.space.id))
         .orderBy(desc(datePlans.id))
         .limit(50),
+      db
+        .select()
+        .from(moodCheckins)
+        .where(and(eq(moodCheckins.coupleId, shared.space.id), eq(moodCheckins.checkinDate, today))),
+      db
+        .select()
+        .from(dailyAnswers)
+        .where(and(eq(dailyAnswers.coupleId, shared.space.id), eq(dailyAnswers.answerDate, today))),
+      db
+        .select()
+        .from(wishlistItems)
+        .where(and(eq(wishlistItems.coupleId, shared.space.id), eq(wishlistItems.status, "active")))
+        .orderBy(desc(wishlistItems.id))
+        .limit(30),
+      db
+        .select()
+        .from(coupleMilestones)
+        .where(eq(coupleMilestones.coupleId, shared.space.id))
+        .limit(1),
     ]);
+    const votes = wishlist.length
+      ? await db.select().from(wishlistVotes).where(inArray(wishlistVotes.itemId, wishlist.map((item) => item.id)))
+      : [];
 
     return Response.json({
       couple: {
@@ -88,6 +118,13 @@ export async function GET(request: Request) {
       members: shared.members,
       events,
       plans,
+      moods,
+      dailyAnswers: answers.length >= shared.members.length ? answers : answers.filter((answer) => answer.userId === session.user.id),
+      dailyAnswerCount: answers.length,
+      dailyQuestion,
+      wishlist,
+      wishlistVotes: votes,
+      milestone: milestones[0] ?? null,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "同步空间暂时不可用";
@@ -183,6 +220,133 @@ export async function POST(request: Request) {
 
     const shared = await getSpace(session.user.id);
     if (!shared) return Response.json({ error: "请先创建或加入情侣空间" }, { status: 403 });
+
+    if (kind === "mood") {
+      const mood = clean(payload.mood);
+      const note = clean(payload.note);
+      const moods = ["happy", "calm", "miss", "tired", "upset"];
+      if (!moods.includes(mood)) return Response.json({ error: "请选择今天的心情" }, { status: 400 });
+
+      const today = shanghaiDateValue();
+      const now = new Date().toISOString();
+      await db
+        .insert(moodCheckins)
+        .values({ coupleId: shared.space.id, userId: session.user.id, checkinDate: today, mood, note })
+        .onConflictDoUpdate({
+          target: [moodCheckins.coupleId, moodCheckins.userId, moodCheckins.checkinDate],
+          set: { mood, note, updatedAt: now },
+        });
+      const moodIcon: Record<string, string> = { happy: "😊", calm: "😌", miss: "🥺", tired: "😮‍💨", upset: "😤" };
+      await db.insert(activityEvents).values({
+        coupleCode: shared.space.inviteCode,
+        coupleId: shared.space.id,
+        actor: session.user.id,
+        actorUserId: session.user.id,
+        actorName: session.user.name,
+        action: "记录了今天的心情",
+        detail: note || "等你来看看",
+        icon: moodIcon[mood],
+      });
+      return Response.json({ ok: true });
+    }
+
+    if (kind === "daily_answer") {
+      const answer = clean(payload.answer);
+      if (!answer) return Response.json({ error: "写下你的答案再提交" }, { status: 400 });
+
+      const today = shanghaiDateValue();
+      const question = questionForDate(today);
+      const now = new Date().toISOString();
+      await db
+        .insert(dailyAnswers)
+        .values({ coupleId: shared.space.id, userId: session.user.id, answerDate: today, questionId: question.id, answer })
+        .onConflictDoUpdate({
+          target: [dailyAnswers.coupleId, dailyAnswers.userId, dailyAnswers.answerDate],
+          set: { questionId: question.id, answer, updatedAt: now },
+        });
+      await db.insert(activityEvents).values({
+        coupleCode: shared.space.inviteCode,
+        coupleId: shared.space.id,
+        actor: session.user.id,
+        actorUserId: session.user.id,
+        actorName: session.user.name,
+        action: "回答了今日问题",
+        detail: "等两个人都回答后一起揭晓",
+        icon: "💭",
+      });
+      return Response.json({ ok: true });
+    }
+
+    if (kind === "wishlist_add") {
+      const title = clean(payload.title);
+      const category = clean(payload.category);
+      const categories = ["想吃", "想去", "想做", "旅行"];
+      if (!title || !categories.includes(category)) return Response.json({ error: "请填写愿望并选择分类" }, { status: 400 });
+
+      const [item] = await db
+        .insert(wishlistItems)
+        .values({ coupleId: shared.space.id, createdBy: session.user.id, category, title })
+        .returning();
+      await db.insert(wishlistVotes).values({ itemId: item.id, userId: session.user.id });
+      await db.insert(activityEvents).values({
+        coupleCode: shared.space.inviteCode,
+        coupleId: shared.space.id,
+        actor: session.user.id,
+        actorUserId: session.user.id,
+        actorName: session.user.name,
+        action: "加入了一个共同愿望",
+        detail: title,
+        icon: "✨",
+      });
+      return Response.json({ item }, { status: 201 });
+    }
+
+    if (kind === "wishlist_vote") {
+      const itemId = Number(payload.itemId);
+      if (!Number.isInteger(itemId)) return Response.json({ error: "愿望不存在" }, { status: 400 });
+      const [item] = await db
+        .select()
+        .from(wishlistItems)
+        .where(and(eq(wishlistItems.id, itemId), eq(wishlistItems.coupleId, shared.space.id)))
+        .limit(1);
+      if (!item) return Response.json({ error: "愿望不存在" }, { status: 404 });
+
+      const voted = payload.voted !== false;
+      if (voted) {
+        await db
+          .insert(wishlistVotes)
+          .values({ itemId, userId: session.user.id })
+          .onConflictDoNothing({ target: [wishlistVotes.itemId, wishlistVotes.userId] });
+      } else {
+        await db.delete(wishlistVotes).where(and(eq(wishlistVotes.itemId, itemId), eq(wishlistVotes.userId, session.user.id)));
+      }
+      return Response.json({ ok: true });
+    }
+
+    if (kind === "milestone") {
+      const anniversaryDate = clean(payload.anniversaryDate);
+      const today = shanghaiDateValue();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(anniversaryDate) || anniversaryDate > today) {
+        return Response.json({ error: "请选择有效的纪念日" }, { status: 400 });
+      }
+
+      const now = new Date().toISOString();
+      await db
+        .insert(coupleMilestones)
+        .values({ coupleId: shared.space.id, anniversaryDate, updatedBy: session.user.id })
+        .onConflictDoUpdate({ target: coupleMilestones.coupleId, set: { anniversaryDate, updatedBy: session.user.id, updatedAt: now } });
+      await db.insert(activityEvents).values({
+        coupleCode: shared.space.inviteCode,
+        coupleId: shared.space.id,
+        actor: session.user.id,
+        actorUserId: session.user.id,
+        actorName: session.user.name,
+        action: "设置了我们的纪念日",
+        detail: anniversaryDate,
+        icon: "🗓️",
+      });
+      return Response.json({ ok: true });
+    }
 
     if (kind === "event") {
       const action = clean(payload.action);
