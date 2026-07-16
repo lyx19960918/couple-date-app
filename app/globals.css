@@ -172,6 +172,15 @@ button { color: inherit; }
 .auth-form input, .join-form input { width: 100%; height: 48px; border: 1px solid var(--line); border-radius: 6px; padding: 0 12px; outline: none; background: #fff; }
 .auth-form input:focus, .join-form input:focus { border-color: var(--coral); box-shadow: 0 0 0 3px rgba(240, 100, 90, .1); }
 .auth-submit { width: 100%; margin-top: 5px; }
+.remember-option { position: relative; grid-template-columns: 22px 1fr; align-items: center; gap: 9px; cursor: pointer; }
+.remember-option input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.remember-check { width: 22px; height: 22px; display: grid; place-items: center; border: 1px solid #ccd4e1; border-radius: 5px; background: #fff; color: transparent; font-size: 12px; font-weight: 800; transition: background .2s ease, border-color .2s ease, color .2s ease, transform .2s ease; }
+.remember-option > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.remember-option strong { font-size: 10px; }
+.remember-option small { color: var(--muted); font-size: 9px; font-weight: 400; }
+.remember-option input:checked + .remember-check { border-color: var(--blue); background: var(--blue); color: #fff; }
+.remember-option input:focus-visible + .remember-check { box-shadow: 0 0 0 3px rgba(91,117,162,.14); }
+.remember-option:active .remember-check { transform: scale(.94); }
 .form-error { margin: 0; padding: 9px 10px; border-radius: 5px; color: #a63b37; background: var(--coral-soft); font-size: 10px; line-height: 1.4; }
 .privacy-note { margin: auto 0 0; padding-top: 32px; text-align: center; color: var(--muted); font-size: 9px; }
 

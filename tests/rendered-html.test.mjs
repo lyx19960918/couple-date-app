@@ -18,6 +18,8 @@ test("includes account authentication and one-time couple pairing", async () => 
 
   assert.match(page, /authClient\.signUp\.email/);
   assert.match(page, /authClient\.signIn\.email/);
+  assert.match(page, /rememberMe/);
+  assert.match(page, /30 天内保持登录/);
   assert.match(page, /kind:\s*"create_couple"/);
   assert.match(page, /kind:\s*"join_couple"/);
   assert.match(page, /kind:\s*"cancel_couple"/);
@@ -26,6 +28,7 @@ test("includes account authentication and one-time couple pairing", async () => 
   assert.match(route, /inviteActive:\s*false/);
   assert.match(route, /getRequestSession/);
   assert.match(auth, /emailAndPassword:\s*\{/);
+  assert.match(auth, /expiresIn:\s*60 \* 60 \* 24 \* 30/);
   assert.match(schema, /sqliteTable\(\s*"couples"/);
   assert.match(schema, /sqliteTable\(\s*"couple_members"/);
   assert.doesNotMatch(page, /LOVE-520/);

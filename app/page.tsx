@@ -115,6 +115,7 @@ function AuthScreen() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -124,7 +125,7 @@ function AuthScreen() {
     setError("");
     const result = mode === "register"
       ? await authClient.signUp.email({ name: name.trim(), email: email.trim(), password })
-      : await authClient.signIn.email({ email: email.trim(), password });
+      : await authClient.signIn.email({ email: email.trim(), password, rememberMe });
     setBusy(false);
     if (result.error) {
       setError(mode === "register" ? "注册失败，请检查邮箱或换一个账号" : "邮箱或密码不正确");
@@ -146,10 +147,11 @@ function AuthScreen() {
           {mode === "register" && <label><span>昵称</span><input required maxLength={24} value={name} onChange={(e) => setName(e.target.value)} placeholder="怎么称呼你" autoComplete="name" /></label>}
           <label><span>邮箱</span><input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" autoComplete="email" /></label>
           <label><span>密码</span><input required minLength={8} maxLength={128} type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="至少 8 位" autoComplete={mode === "login" ? "current-password" : "new-password"} /></label>
+          {mode === "login" && <label className="remember-option"><input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} /><span className="remember-check">✓</span><span><strong>30 天内保持登录</strong><small>仅保存安全会话，不保存明文密码</small></span></label>}
           {error && <p className="form-error" role="alert">{error}</p>}
           <button className="primary-button auth-submit" disabled={busy}>{busy ? "请稍候..." : mode === "login" ? "登录" : "创建账号"}<span>→</span></button>
         </form>
-        <p className="privacy-note">账号只用于保护你们的共同记录。</p>
+        <p className="privacy-note">可随时退出登录，当前设备的会话会立即清除。</p>
       </section>
     </Shell>
   );

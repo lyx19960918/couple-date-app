@@ -21,6 +21,10 @@ function createAuth() {
       minPasswordLength: 8,
       maxPasswordLength: 128,
     },
+    session: {
+      expiresIn: 60 * 60 * 24 * 30,
+      updateAge: 60 * 60 * 24,
+    },
     trustedOrigins: [
       "http://localhost:3000",
       "http://localhost:3001",
