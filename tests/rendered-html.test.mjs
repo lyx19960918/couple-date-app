@@ -98,7 +98,7 @@ test("is installable as a progressive web app", async () => {
   assert.match(layout, /manifest:\s*"\/manifest\.webmanifest"/);
   assert.match(manifest, /display:\s*"standalone"/);
   assert.match(manifest, /icon-maskable-512\.png/);
-  assert.match(serviceWorker, /couple-date-pwa-v1/);
-  assert.match(serviceWorker, /\/offline\.html/);
+  assert.match(serviceWorker, /couple-date-pwa-v2/);
+  assert.match(serviceWorker, /\/offline/);
   assert.match(offline, /重新连接/);
 });

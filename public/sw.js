@@ -1,6 +1,6 @@
-const CACHE_NAME = "couple-date-pwa-v1";
+const CACHE_NAME = "couple-date-pwa-v2";
 const OFFLINE_ASSETS = [
-  "/offline.html",
+  "/offline",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/apple-touch-icon.png",
@@ -27,7 +27,7 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
 
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).catch(() => caches.match("/offline.html")));
+    event.respondWith(fetch(request).catch(() => caches.match("/offline")));
     return;
   }
 
