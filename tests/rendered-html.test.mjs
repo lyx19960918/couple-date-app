@@ -29,6 +29,9 @@ test("includes account authentication and one-time couple pairing", async () => 
   assert.match(route, /getRequestSession/);
   assert.match(auth, /emailAndPassword:\s*\{/);
   assert.match(auth, /expiresIn:\s*60 \* 60 \* 24 \* 30/);
+  assert.match(auth, /https:\/\/qinglv88\.top/);
+  assert.match(auth, /https:\/\/www\.qinglv88\.top/);
+  assert.match(auth, /https:\/\/dating\.qinglv88\.top/);
   assert.match(schema, /sqliteTable\(\s*"couples"/);
   assert.match(schema, /sqliteTable\(\s*"couple_members"/);
   assert.doesNotMatch(page, /LOVE-520/);

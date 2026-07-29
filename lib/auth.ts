@@ -29,6 +29,9 @@ function createAuth() {
       "http://localhost:3000",
       "http://localhost:3001",
       "https://couple-date-app.lyx19960918.workers.dev",
+      "https://qinglv88.top",
+      "https://www.qinglv88.top",
+      "https://dating.qinglv88.top",
     ],
     advanced: {
       cookiePrefix: "couple-date",
